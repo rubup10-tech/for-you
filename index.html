@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Для тебе</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1a1220;color:#fff3ea;font:20px/1.4 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}</style></head><body><p id="m">Завантаження…</p><script>
+(async()=>{const m=document.getElementById('m');try{
+const k=location.hash.slice(1);if(!/^[\w-]{22}$/.test(k)){m.textContent='Відкрий, будь ласка, повне посилання, разом із частиною після #';return}
+const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),r=await fetch('data.bin',{cache:'no-cache'});if(!r.ok)throw new Error('net');
+const all=new Uint8Array(await r.arrayBuffer()),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);let d;
+try{d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},key,all.slice(12)))}catch(e){m.textContent='Посилання пошкоджене. Попроси надіслати його ще раз.';return}
+const n=new DataView(d.buffer).getUint32(0,true),T={jpg:'image/jpeg',png:'image/png',mp4:'video/mp4',mp3:'audio/mpeg'},txt={},url={};
+for(const [p,a,l] of JSON.parse(new TextDecoder().decode(d.slice(4,4+n)))){const b=d.slice(4+n+a,4+n+a+l),x=p.split('.').pop();if(T[x])url[p]=URL.createObjectURL(new Blob([b],{type:T[x]}));else txt[p]=new TextDecoder().decode(b)}
+for(const C of [HTMLImageElement,HTMLMediaElement]){const o=Object.getOwnPropertyDescriptor(C.prototype,'src');Object.defineProperty(C.prototype,'src',{configurable:true,enumerable:true,get(){return o.get.call(this)},set(v){o.set.call(this,url[v]||v)}})}
+const f=window.fetch.bind(window);window.fetch=(u,o)=>f(url[u]||u,o);
+const h=txt['index.html'].replace(/<script src="([\w.]+)"><\/script>/g,(_,s)=>'<script>'+txt[s].replace(/<\/script/gi,'<\\/script')+'<\/script>');
+document.open();document.write(h);document.close()}catch(e){m.textContent='Не вдалося завантажити. Перевір інтернет і онови сторінку.'}})();
+</script></body></html>
